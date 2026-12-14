@@ -129,7 +129,7 @@ export const FAQ = () => {
         },
         {
           question: "Can I process multiple files at once?",
-          answer: "Yes, many of our tools support batch processing. For example, the UUID generator can create multiple UUIDs at once, and the hash generator can process multiple files simultaneously."
+          answer: "Most tools work on one input at a time. The UUID generator can create up to 1,000 UUIDs at once; the hash and Base64 tools accept one uploaded file at a time."
         },
         {
           question: "Are there keyboard shortcuts?",

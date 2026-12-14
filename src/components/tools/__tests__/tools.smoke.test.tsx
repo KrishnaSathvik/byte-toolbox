@@ -44,7 +44,7 @@ describe('Tool smoke tests', () => {
   it('HashGenerator generates a hash', () => {
     renderWithRouter(<HashGenerator initialValue="hello" />);
     fireEvent.click(screen.getByRole('button', { name: /generate hash/i }));
-    expect(screen.getByText(/SHA256 Hash/i)).toBeInTheDocument();
+    expect(screen.getByText(/SHA-256 Hash/i)).toBeInTheDocument();
     expect(screen.getByRole('code').textContent?.length).toBeGreaterThan(10);
   });
 

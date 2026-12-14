@@ -276,9 +276,22 @@ export const Base64Encoder = ({ initialValue = '' }: Base64EncoderProps = {}) =>
     setError('');
   };
 
+  /** Switching mode or variant invalidates the previous result: never relabel it. */
+  const resetResult = () => {
+    setOutput('');
+    setError('');
+  };
+
+  const handleModeChange = (next: 'encode' | 'decode') => {
+    if (next === mode) return;
+    setMode(next);
+    resetResult();
+  };
+
   const handleFillExample = (exampleInput: string) => {
     setInput(exampleInput);
     setMode('encode');
+    resetResult();
   };
 
   return (
@@ -287,7 +300,7 @@ export const Base64Encoder = ({ initialValue = '' }: Base64EncoderProps = {}) =>
           <div className="flex flex-col lg:flex-row lg:items-center gap-3">
             <div className="flex items-center bg-secondary rounded-lg p-1 w-full sm:w-auto shrink-0">
               <button
-                onClick={() => setMode('encode')}
+                onClick={() => handleModeChange('encode')}
                 className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                   mode === 'encode' 
                     ? 'bg-primary text-primary-foreground' 
@@ -297,7 +310,7 @@ export const Base64Encoder = ({ initialValue = '' }: Base64EncoderProps = {}) =>
                 Encode
               </button>
               <button
-                onClick={() => setMode('decode')}
+                onClick={() => handleModeChange('decode')}
                 className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                   mode === 'decode' 
                     ? 'bg-primary text-primary-foreground' 
@@ -313,7 +326,10 @@ export const Base64Encoder = ({ initialValue = '' }: Base64EncoderProps = {}) =>
                 <input
                   type="checkbox"
                   checked={urlSafe}
-                  onChange={(e) => setUrlSafe(e.target.checked)}
+                  onChange={(e) => {
+                    setUrlSafe(e.target.checked);
+                    resetResult();
+                  }}
                   className="rounded border-border"
                 />
                 URL Safe
@@ -409,7 +425,7 @@ export const Base64Encoder = ({ initialValue = '' }: Base64EncoderProps = {}) =>
             {error ? (
               <>
                 <div className="w-2 h-2 bg-destructive rounded-full flex-shrink-0"></div>
-                <span className="text-destructive font-medium">Error: {error}</span>
+                <span className="text-destructive font-medium">{`Error: ${error}`}</span>
               </>
             ) : output ? (
               <>

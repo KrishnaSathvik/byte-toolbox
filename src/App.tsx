@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -12,28 +12,85 @@ import { useAnalytics } from '@/hooks/useAnalytics';
 import { Home } from './pages/Home';
 import NotFound from './pages/NotFound';
 
-const JsonFormatterPage = lazy(() => import('./pages/JsonFormatterPage'));
-const Base64Page = lazy(() => import('./pages/Base64Page'));
-const HashPage = lazy(() => import('./pages/HashPage'));
-const UuidPage = lazy(() => import('./pages/UuidPage'));
-const RegexPage = lazy(() => import('./pages/RegexPage'));
-const TimestampPage = lazy(() => import('./pages/TimestampPage'));
-const About = lazy(() => import('./pages/About').then((m) => ({ default: m.About })));
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy').then((m) => ({ default: m.PrivacyPolicy })));
-const TermsOfService = lazy(() => import('./pages/TermsOfService').then((m) => ({ default: m.TermsOfService })));
-const FAQ = lazy(() => import('./pages/FAQ').then((m) => ({ default: m.FAQ })));
-const Blog = lazy(() => import('./pages/Blog').then((m) => ({ default: m.Blog })));
-const BlogPostPage = lazy(() => import('./pages/BlogPostPage'));
-const Comparisons = lazy(() => import('./pages/Comparisons').then((m) => ({ default: m.Comparisons })));
+// Route chunk loaders, shared by React.lazy and the idle-time prefetch below.
+const routeLoaders = {
+  json: () => import('./pages/JsonFormatterPage'),
+  base64: () => import('./pages/Base64Page'),
+  hash: () => import('./pages/HashPage'),
+  uuid: () => import('./pages/UuidPage'),
+  regex: () => import('./pages/RegexPage'),
+  timestamp: () => import('./pages/TimestampPage'),
+  about: () => import('./pages/About'),
+  privacy: () => import('./pages/PrivacyPolicy'),
+  terms: () => import('./pages/TermsOfService'),
+  faq: () => import('./pages/FAQ'),
+  blog: () => import('./pages/Blog'),
+  blogPost: () => import('./pages/BlogPostPage'),
+  comparisons: () => import('./pages/Comparisons'),
+};
 
-const PageLoader = () => (
-  <div className="flex-1 flex items-center justify-center py-24 text-muted-foreground text-sm">
-    Loading…
-  </div>
-);
+const JsonFormatterPage = lazy(routeLoaders.json);
+const Base64Page = lazy(routeLoaders.base64);
+const HashPage = lazy(routeLoaders.hash);
+const UuidPage = lazy(routeLoaders.uuid);
+const RegexPage = lazy(routeLoaders.regex);
+const TimestampPage = lazy(routeLoaders.timestamp);
+const About = lazy(() => routeLoaders.about().then((m) => ({ default: m.About })));
+const PrivacyPolicy = lazy(() => routeLoaders.privacy().then((m) => ({ default: m.PrivacyPolicy })));
+const TermsOfService = lazy(() => routeLoaders.terms().then((m) => ({ default: m.TermsOfService })));
+const FAQ = lazy(() => routeLoaders.faq().then((m) => ({ default: m.FAQ })));
+const Blog = lazy(() => routeLoaders.blog().then((m) => ({ default: m.Blog })));
+const BlogPostPage = lazy(routeLoaders.blogPost);
+const Comparisons = lazy(() => routeLoaders.comparisons().then((m) => ({ default: m.Comparisons })));
+
+/** Warm every route chunk once the browser is idle, so client-side navigation doesn't wait on the network. */
+const usePrefetchRoutes = () => {
+  useEffect(() => {
+    const prefetch = () => {
+      Object.values(routeLoaders).forEach((load) => {
+        load().catch(() => {
+          /* ignore: the route will retry when visited */
+        });
+      });
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(prefetch, { timeout: 4000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(prefetch, 2000);
+    return () => window.clearTimeout(id);
+  }, []);
+};
+
+/** Fallback that stays invisible for fast loads and shows a quiet skeleton only if loading is slow. */
+const PageLoader = () => {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setVisible(true), 300);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  return (
+    <div className="flex-1 w-full max-w-5xl mx-auto px-4 py-12" aria-busy="true" aria-live="polite">
+      {visible && (
+        <div className="space-y-4 animate-pulse">
+          <span className="sr-only">Loading page</span>
+          <div className="h-8 w-1/3 rounded bg-secondary" />
+          <div className="h-4 w-2/3 rounded bg-secondary" />
+          <div className="h-64 w-full rounded-lg bg-secondary/60" />
+        </div>
+      )}
+    </div>
+  );
+};
 
 const AppContent = () => {
   useAnalytics();
+  usePrefetchRoutes();
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -74,7 +131,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true }}>
         <ScrollToTop />
         <AppContent />
       </BrowserRouter>

@@ -34,6 +34,9 @@ const algorithms = [
   { name: 'MD5', value: 'MD5', secure: false, badge: 'Legacy' as const }
 ];
 
+const algorithmLabel = (value: string) =>
+  algorithms.find((a) => a.value === value)?.name ?? value;
+
 /**
  * Props for the HashGenerator component
  */
@@ -89,6 +92,8 @@ interface HashGeneratorProps {
 export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) => {
   const [input, setInput] = useState(initialValue);
   const [output, setOutput] = useState('');
+  /** Algorithm that actually produced `output`, so the heading never mislabels it */
+  const [outputAlgorithm, setOutputAlgorithm] = useState('SHA256');
   const [algorithm, setAlgorithm] = useState('SHA256');
   const [uppercase, setUppercase] = useState(false);
   const [compareMode, setCompareMode] = useState(false);
@@ -111,9 +116,8 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
    * @returns The generated hash string in hexadecimal format
    * @throws {Error} When algorithm is unsupported or generation fails
    */
-  const generateHash = useCallback((text: string, algo: string) => {
-    if (!text.trim()) return '';
-
+  const generateHash = useCallback((text: string, algo: string, upper: boolean = uppercase) => {
+    // Empty input is valid: the hash of "" is a well-known reference value.
     try {
       let hash = '';
       switch (algo) {
@@ -132,25 +136,17 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
         default:
           throw new Error('Unsupported algorithm');
       }
-      return uppercase ? hash.toUpperCase() : hash;
+      return upper ? hash.toUpperCase() : hash;
     } catch (error) {
       throw new Error('Failed to generate hash');
     }
   }, [uppercase]);
 
   const handleGenerate = useCallback(() => {
-    if (!input.trim()) {
-      toast({
-        title: 'Input Required',
-        description: 'Please enter text to hash',
-        variant: 'destructive',
-      });
-      return;
-    }
-
     try {
       const hash = generateHash(input, algorithm);
       setOutput(hash);
+      setOutputAlgorithm(algorithm);
       
       // Track successful hash generation
       trackToolUsage('Hash Generator', 'generate_hash', {
@@ -182,7 +178,7 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
       } else {
         toast({
           title: 'Hash Generated',
-          description: `${algorithm} hash generated successfully`,
+          description: `${algorithmLabel(algorithm)} hash generated${input === '' ? ' for empty input' : ''}`,
         });
       }
     } catch (error) {
@@ -195,7 +191,7 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
         variant: 'destructive',
       });
     }
-  }, [input, algorithm, generateHash, compareMode, compareHash, toast]);
+  }, [input, algorithm, generateHash, compareMode, compareHash, uppercase, toast]);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -270,6 +266,7 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
   const handleClear = () => {
     setInput('');
     setOutput('');
+    setOutputAlgorithm(algorithm);
     setCompareHash('');
     setIsMatch(null);
     trackToolUsage('Hash Generator', 'clear_all');
@@ -298,6 +295,12 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
                 key={algo.value}
                 onClick={() => {
                   setAlgorithm(algo.value);
+                  // Recompute instead of relabeling the previous algorithm's output
+                  if (output) {
+                    setOutput(generateHash(input, algo.value));
+                    setOutputAlgorithm(algo.value);
+                    setIsMatch(null);
+                  }
                   trackToolUsage('Hash Generator', 'change_algorithm', {
                     algorithm: algo.value,
                     algorithm_name: algo.name
@@ -337,7 +340,7 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
                 <span className="text-sm font-medium">Legacy algorithm</span>
               </div>
               <p className="text-sm text-muted-foreground mt-1">
-                {algorithm} is fine for checksums and legacy compatibility. Use SHA-256 or SHA-512 for new integrity checks.
+                {algorithmLabel(algorithm)} is fine for checksums and legacy compatibility. Use SHA-256 or SHA-512 for new integrity checks.
               </p>
             </div>
           )}
@@ -354,7 +357,10 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
               <input
                 type="checkbox"
                 checked={uppercase}
-                onChange={(e) => setUppercase(e.target.checked)}
+                onChange={(e) => {
+                  setUppercase(e.target.checked);
+                  if (output) setOutput(generateHash(input, outputAlgorithm, e.target.checked));
+                }}
                 className="rounded border-border"
               />
               Uppercase Output
@@ -397,7 +403,7 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
               value={input}
               onChange={(value) => setInput(value || '')}
               language="plaintext"
-              placeholder="Enter text to hash..."
+              placeholder="Enter text to hash (empty input hashes the empty string)..."
               height="250px"
             />
           </div>
@@ -411,7 +417,10 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
               <input
                 type="text"
                 value={compareHash}
-                onChange={(e) => setCompareHash(e.target.value)}
+                onChange={(e) => {
+                  setCompareHash(e.target.value);
+                  setIsMatch(null);
+                }}
                 placeholder="Enter hash to compare..."
                 className="w-full px-4 py-3 bg-input border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-base"
               />
@@ -452,7 +461,7 @@ export const HashGenerator = ({ initialValue = '' }: HashGeneratorProps = {}) =>
           <div className="w-full p-4 sm:p-5 border-t border-border">
             <div className="flex items-center gap-2 mb-3">
               <Shield className="w-4 h-4 text-muted-foreground" />
-              <h3 className="font-medium text-foreground text-sm sm:text-base">{algorithm} Hash</h3>
+              <h3 className="font-medium text-foreground text-sm sm:text-base">{algorithmLabel(outputAlgorithm)} Hash</h3>
             </div>
             <div className="dev-result-card">
               <code className="font-mono text-sm break-all text-foreground">{output}</code>

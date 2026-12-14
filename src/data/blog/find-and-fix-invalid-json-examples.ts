@@ -17,7 +17,7 @@ JSON (RFC 8259) is stricter than JavaScript object literals. Common violations:
 
 1. Open the [JSON Formatter](/json-formatter)
 2. Paste your payload into the editor
-3. Click **Validate** (or format) — the tool reports parse errors with position hints
+3. Click **Format** — the status bar reports parse errors with line, column, and position hints
 4. Fix one issue at a time; a single missing quote often causes cascading errors
 5. **Format** once valid to confirm structure and indentation
 
@@ -157,7 +157,7 @@ The \`items\` array opened with \`[\` but closed with \`}\`.
 
 | Action | Purpose |
 |--------|---------|
-| **Validate** | Confirm parseable JSON; surface first syntax error |
+| **Validate** | Confirm parseable JSON; surface first syntax error (happens automatically on Format or Minify) |
 | **Format / beautify** | Add indentation for readability after valid parse |
 | **Minify** | Remove whitespace for smaller wire size |
 

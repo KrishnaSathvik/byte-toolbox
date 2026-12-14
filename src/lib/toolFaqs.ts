@@ -15,7 +15,7 @@ export const TOOL_FAQS: Record<string, FaqItem[]> = {
     {
       question: 'How do I validate JSON?',
       answer:
-        'Use Validate on the JSON Formatter page. Invalid JSON returns a parse error with a position hint so you can fix trailing commas, quotes, or mismatched brackets.',
+        'Paste it into the JSON Formatter: the status bar validates as you edit, and Format or Minify confirms it. Invalid JSON returns a parse error with a position hint so you can fix trailing commas, quotes, or mismatched brackets.',
     },
     {
       question: 'Does ByteToolBox upload my JSON?',

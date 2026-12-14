@@ -40,7 +40,7 @@ export const Footer = () => {
               Built for developers. All tools run locally in your browser.
             </div>
             <div className="text-xs text-muted-foreground">
-              © {new Date().getFullYear()} ByteToolBox. All rights reserved.
+              {`© ${new Date().getFullYear()} ByteToolBox. All rights reserved.`}
             </div>
           </div>
         </div>

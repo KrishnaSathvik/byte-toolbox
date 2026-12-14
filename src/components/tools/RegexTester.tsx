@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect, type ReactNode } from 'react';
 import { MonacoEditor } from '@/components/ui/monaco-editor';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -59,7 +59,7 @@ interface MatchResult {
  * 
  * Features:
  * - Real-time regex pattern testing with live results
- * - Support for all JavaScript regex flags (g, i, m, u, y)
+ * - Support for all JavaScript regex flags (g, i, m, s, u, y)
  * - Visual match highlighting in test text
  * - Detailed match information with groups and positions
  * - Common pattern library for quick access
@@ -83,6 +83,7 @@ interface MatchResult {
  * - g (global): Find all matches, not just the first
  * - i (ignoreCase): Case-insensitive matching
  * - m (multiline): ^ and $ match line breaks
+ * - s (dotAll): . also matches line breaks
  * - u (unicode): Full Unicode support
  * - y (sticky): Match only from lastIndex position
  * 
@@ -209,32 +210,39 @@ export const RegexTester = ({ initialValue = '' }: RegexTesterProps = {}) => {
     }
   }, [pattern, flags, testText, toast]);
 
+  /** Highlighted test text as React nodes (escaped by React; no raw HTML injection). */
   const highlightedText = useMemo(() => {
     if (!testText || matches.length === 0) return testText;
 
-    let highlighted = testText;
-    let offset = 0;
-
-    // Sort matches by index to apply highlights correctly
-    const sortedMatches = [...matches].sort((a, b) => a.index - b.index);
-
-    sortedMatches.forEach((match) => {
-      const start = match.index + offset;
-      const end = start + match.match.length;
-      const before = highlighted.slice(0, start);
-      const matchText = highlighted.slice(start, end);
-      const after = highlighted.slice(end);
-      
-      highlighted = before + `<mark class="bg-primary/20 text-primary font-medium">${matchText}</mark>` + after;
-      offset += '<mark class="bg-primary/20 text-primary font-medium"></mark>'.length;
-    });
-
-    return highlighted;
+    const nodes: ReactNode[] = [];
+    let cursor = 0;
+    [...matches]
+      .sort((a, b) => a.index - b.index)
+      .forEach((m, i) => {
+        if (m.match.length === 0 || m.index < cursor) return;
+        if (m.index > cursor) nodes.push(testText.slice(cursor, m.index));
+        nodes.push(
+          <mark key={i} className="bg-primary/20 text-primary font-medium">
+            {testText.slice(m.index, m.index + m.match.length)}
+          </mark>
+        );
+        cursor = m.index + m.match.length;
+      });
+    if (cursor < testText.length) nodes.push(testText.slice(cursor));
+    return nodes;
   }, [testText, matches]);
+
+  /** Any edit to pattern, flags or text invalidates the previous results. */
+  const resetResults = () => {
+    setMatches([]);
+    setError('');
+    setIsValid(null);
+  };
 
   const handlePatternSelect = (commonPattern: typeof commonPatterns[0]) => {
     setPattern(commonPattern.pattern);
     setFlags(commonPattern.flags);
+    resetResults();
     trackToolUsage('Regex Tester', 'select_pattern', {
       pattern_name: commonPattern.name,
       pattern_length: commonPattern.pattern.length
@@ -299,7 +307,8 @@ export const RegexTester = ({ initialValue = '' }: RegexTesterProps = {}) => {
   };
 
   const handleFillExample = (exampleInput: string) => {
-    const match = exampleInput.match(/^\/(.+)\/([gimuy]*)$/);
+    resetResults();
+    const match = exampleInput.match(/^\/(.+)\/([dgimsuvy]*)$/);
     if (match) {
       setPattern(match[1]);
       setFlags(match[2] || 'gm');
@@ -337,7 +346,10 @@ export const RegexTester = ({ initialValue = '' }: RegexTesterProps = {}) => {
             <input
               type="text"
               value={pattern}
-              onChange={(e) => setPattern(e.target.value)}
+              onChange={(e) => {
+                setPattern(e.target.value);
+                resetResults();
+              }}
               placeholder="Enter regex pattern..."
               className="w-full px-4 py-2 bg-input border border-border rounded-lg font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
@@ -346,12 +358,15 @@ export const RegexTester = ({ initialValue = '' }: RegexTesterProps = {}) => {
             <input
               type="text"
               value={flags}
-              onChange={(e) => setFlags(e.target.value)}
-              placeholder="gimuy"
+              onChange={(e) => {
+                setFlags(e.target.value);
+                resetResults();
+              }}
+              placeholder="gimsuy"
               className="w-full px-4 py-2 bg-input border border-border rounded-lg font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
             <p className="text-xs text-muted-foreground">
-              <code className="text-foreground">g</code> all · <code className="text-foreground">i</code> case · <code className="text-foreground">m</code> multiline · <code className="text-foreground">u</code> unicode · <code className="text-foreground">y</code> sticky
+              <code className="text-foreground">g</code> all · <code className="text-foreground">i</code> case · <code className="text-foreground">m</code> multiline · <code className="text-foreground">s</code> dotAll · <code className="text-foreground">u</code> unicode · <code className="text-foreground">y</code> sticky
             </p>
           </div>
         </div>
@@ -361,7 +376,10 @@ export const RegexTester = ({ initialValue = '' }: RegexTesterProps = {}) => {
           <div className="dev-panel overflow-hidden">
           <MonacoEditor
             value={testText}
-            onChange={(value) => setTestText(value || '')}
+            onChange={(value) => {
+              setTestText(value || '');
+              resetResults();
+            }}
             language="plaintext"
             placeholder="Enter text to test your regex against..."
             height="220px"
@@ -417,10 +435,9 @@ export const RegexTester = ({ initialValue = '' }: RegexTesterProps = {}) => {
           <div className="p-4 sm:p-5 space-y-4 border-t border-border">
             <div className="dev-result-card">
               <h3 className="font-medium text-foreground text-sm mb-2">Highlighted matches</h3>
-              <div 
-                className="font-mono text-sm whitespace-pre-wrap overflow-x-auto text-foreground"
-                dangerouslySetInnerHTML={{ __html: highlightedText }}
-              />
+              <div className="font-mono text-sm whitespace-pre-wrap overflow-x-auto text-foreground">
+                {highlightedText}
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -432,7 +449,7 @@ export const RegexTester = ({ initialValue = '' }: RegexTesterProps = {}) => {
                       <span className="text-sm font-medium text-foreground">Match {index + 1}</span>
                       <span className="text-xs text-muted-foreground font-mono">@{match.index}</span>
                     </div>
-                    <div className="font-mono text-sm text-primary bg-primary/10 px-2 py-1 rounded mb-2 break-all">
+                    <div className="font-mono text-sm text-primary bg-primary/10 px-2 py-1 rounded mb-2 break-all whitespace-pre-wrap">
                       &quot;{match.match}&quot;
                     </div>
                     {match.groups.length > 0 && (

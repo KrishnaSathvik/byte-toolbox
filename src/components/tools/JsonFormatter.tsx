@@ -57,6 +57,26 @@ export const JsonFormatter = ({ initialValue = '' }: JsonFormatterProps = {}) =>
   const [isValid, setIsValid] = useState<boolean | null>(null);
   const [error, setError] = useState<string>('');
   const [isMinified, setIsMinified] = useState(false);
+  /** The exact input that produced `output`, so stale output is never presented as current */
+  const [outputSource, setOutputSource] = useState<string | null>(null);
+  /** Live (debounced) validation of the editor contents */
+  const [live, setLive] = useState<{ valid: boolean | null; error: string }>({ valid: null, error: '' });
+
+  useEffect(() => {
+    const handle = setTimeout(() => {
+      if (!input.trim()) {
+        setLive({ valid: null, error: '' });
+        return;
+      }
+      try {
+        JSON.parse(input);
+        setLive({ valid: true, error: '' });
+      } catch (err) {
+        setLive({ valid: false, error: err instanceof Error ? err.message : 'Invalid JSON' });
+      }
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [input]);
 
   // Update input when initialValue prop changes
   useEffect(() => {
@@ -76,8 +96,10 @@ export const JsonFormatter = ({ initialValue = '' }: JsonFormatterProps = {}) =>
   const validateAndFormat = useCallback((jsonString: string, minify: boolean = false) => {
     if (!jsonString.trim()) {
       setOutput('');
+      setOutputSource(null);
       setIsValid(null);
       setError('');
+      setIsMinified(false);
       return;
     }
 
@@ -88,6 +110,7 @@ export const JsonFormatter = ({ initialValue = '' }: JsonFormatterProps = {}) =>
         : JSON.stringify(parsed, null, 2);
       
       setOutput(formatted);
+      setOutputSource(jsonString);
       setIsValid(true);
       setError('');
       setIsMinified(minify);
@@ -111,6 +134,8 @@ export const JsonFormatter = ({ initialValue = '' }: JsonFormatterProps = {}) =>
       setIsValid(false);
       setError(err instanceof Error ? err.message : 'Invalid JSON');
       setOutput('');
+      setOutputSource(null);
+      setIsMinified(false);
     }
   }, [toast]);
 
@@ -165,10 +190,20 @@ export const JsonFormatter = ({ initialValue = '' }: JsonFormatterProps = {}) =>
   const handleClear = () => {
     setInput('');
     setOutput('');
+    setOutputSource(null);
     setIsValid(null);
     setError('');
+    setIsMinified(false);
+    setLive({ valid: null, error: '' });
     trackToolUsage('JSON Formatter', 'clear_all');
   };
+
+  // Output is "current" only if it was produced from exactly what is in the editor now.
+  const outputIsCurrent = output !== '' && outputSource === input;
+  // Status: a Format/Minify result for the exact current input wins; otherwise live validation.
+  const explicitIsCurrent = isValid !== null && (outputIsCurrent || (isValid === false && live.valid !== true && live.error === ''));
+  const statusValid = explicitIsCurrent ? isValid : live.valid;
+  const statusError = explicitIsCurrent ? error : live.error;
 
   return (
     <div className="w-full tool-workspace">
@@ -193,27 +228,32 @@ export const JsonFormatter = ({ initialValue = '' }: JsonFormatterProps = {}) =>
           aria-live="polite"
         >
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm">
-            {isValid === true && (
+            {statusValid === true && (
               <>
                 <CheckCircle className="w-4 h-4 text-success flex-shrink-0" />
                 <span className="text-success font-medium">Valid JSON</span>
-                <span className="text-muted-foreground">
-                  Size: {new Blob([output]).size} bytes
-                  {isMinified && ' (minified)'}
-                </span>
+                {outputIsCurrent ? (
+                  <span className="text-muted-foreground">
+                    {`Size: ${new Blob([output]).size} bytes${isMinified ? ' (minified)' : ''}`}
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">
+                    {output ? 'Input changed. Format or Minify to update the output.' : 'Format or Minify to produce output.'}
+                  </span>
+                )}
               </>
             )}
-            {isValid === false && (
+            {statusValid === false && (
               <>
                 <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0" />
                 <span className="text-destructive font-medium">Invalid JSON</span>
-                <span className="text-muted-foreground font-mono text-xs">{error}</span>
+                <span className="text-muted-foreground font-mono text-xs">{statusError}</span>
               </>
             )}
-            {isValid === null && (
+            {statusValid === null && (
               <>
                 <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                <span className="text-muted-foreground">Paste JSON, then Format or Minify.</span>
+                <span className="text-muted-foreground">Paste JSON. It is validated as you type; Format or Minify to produce output.</span>
               </>
             )}
           </div>
@@ -242,7 +282,7 @@ export const JsonFormatter = ({ initialValue = '' }: JsonFormatterProps = {}) =>
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-muted-foreground" />
                 <h3 className="font-medium text-foreground text-sm sm:text-base">
-                  {isMinified ? 'Minified JSON' : 'Formatted JSON'}
+                  {output ? (isMinified ? 'Minified JSON' : 'Formatted JSON') : 'Output'}
                 </h3>
               </div>
               {output && (

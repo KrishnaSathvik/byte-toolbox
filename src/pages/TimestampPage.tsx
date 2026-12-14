@@ -18,7 +18,7 @@ export const TimestampPage = () => {
 
   useSEO({
     title: 'Timestamp Converter - Free Online Unix Timestamp Converter | ByteToolBox',
-    description: 'Convert Unix timestamps to human-readable dates and vice versa instantly. Free online timestamp converter with timezone support, multiple formats, and batch conversion. Perfect for developers and data analysis.',
+    description: 'Convert Unix timestamps to human-readable dates and vice versa instantly. Free online timestamp converter with timezone support and multiple output formats. Perfect for developers and data analysis.',
     keywords: 'timestamp converter, unix timestamp, date converter, time converter, epoch time, timestamp to date, date to timestamp, timezone converter, online timestamp tool',
     canonical: 'https://www.bytetoolbox.com/timestamp',
     ogImage: '/og/timestamp.png',
@@ -31,7 +31,7 @@ export const TimestampPage = () => {
         'Date to Unix Timestamp Conversion',
         'Timezone Support',
         'Multiple Date Formats',
-        'Batch Conversion',
+        'All Output Formats at Once',
         'Current Time Display',
       ],
       breadcrumbs: [
@@ -66,7 +66,7 @@ export const TimestampPage = () => {
     >
       <ToolPageHeader
         title="Timestamp Converter"
-        description="Convert between timestamps and human-readable dates. Free online timestamp converter with timezone support, multiple formats, and batch conversion."
+        description="Convert between timestamps and human-readable dates. Free online timestamp converter with timezone support and multiple output formats."
       />
       <ToolQuickExamples examples={examples} onSelect={setSelectedExample} />
       <TimestampConverter initialValue={selectedExample} />
@@ -114,14 +114,14 @@ export const TimestampPage = () => {
               <Zap className="w-5 h-5 text-warning mt-1 shrink-0" />
               <div>
                 <h3 className="font-semibold text-foreground">Timezone Support</h3>
-                <p className="text-sm text-muted-foreground">Convert between different timezones with automatic detection</p>
+                <p className="text-sm text-muted-foreground">Show results in a chosen timezone and read offset-less dates in that zone</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Shield className="w-5 h-5 text-info mt-1 shrink-0" />
               <div>
-                <h3 className="font-semibold text-foreground">Batch Conversion</h3>
-                <p className="text-sm text-muted-foreground">Convert multiple timestamps at once with different formats</p>
+                <h3 className="font-semibold text-foreground">Every Format at Once</h3>
+                <p className="text-sm text-muted-foreground">One conversion shows seconds, milliseconds, ISO 8601, UTC, local, your selected timezone, and relative time</p>
               </div>
             </div>
           </div>
@@ -133,9 +133,9 @@ export const TimestampPage = () => {
             <li><strong>ISO 8601:</strong> Support for standard ISO date format</li>
             <li><strong>Custom Formats:</strong> Parse and format custom date strings</li>
             <li><strong>Timezone Conversion:</strong> Convert between different timezones</li>
-            <li><strong>Batch Processing:</strong> Convert multiple timestamps at once</li>
+            <li><strong>All Formats at Once:</strong> One input produces every output format</li>
             <li><strong>Copy & Download:</strong> Easy export of converted timestamps</li>
-            <li><strong>Real-time Updates:</strong> See conversions as you type</li>
+            <li><strong>Live Clock:</strong> Current Unix timestamp updates every second</li>
             <li><strong>Error Handling:</strong> Clear error messages for invalid inputs</li>
           </ul>
         </ToolSeoPanel>

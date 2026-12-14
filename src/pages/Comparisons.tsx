@@ -35,14 +35,6 @@ export const Comparisons = () => {
       name: 'JSONFormatter.org',
       url: 'https://jsonformatter.org',
       description: 'Popular JSON formatter with multiple tools',
-      features: {
-        json: true,
-        base64: true,
-        hash: false,
-        uuid: false,
-        regex: true,
-        timestamp: false
-      },
       pros: ['Well-established', 'Multiple tools', 'Good UI'],
       cons: ['Limited tool selection', 'No privacy focus', 'Ads everywhere'],
       rating: 3.5
@@ -51,14 +43,6 @@ export const Comparisons = () => {
       name: 'Base64Encode.org',
       url: 'https://base64encode.org',
       description: 'Simple Base64 encoder/decoder',
-      features: {
-        json: false,
-        base64: true,
-        hash: false,
-        uuid: false,
-        regex: false,
-        timestamp: false
-      },
       pros: ['Simple interface', 'Fast encoding'],
       cons: ['Single tool only', 'No privacy features', 'Basic functionality'],
       rating: 3.0
@@ -67,14 +51,6 @@ export const Comparisons = () => {
       name: 'Regex101.com',
       url: 'https://regex101.com',
       description: 'Advanced regex tester and debugger',
-      features: {
-        json: false,
-        base64: false,
-        hash: false,
-        uuid: false,
-        regex: true,
-        timestamp: false
-      },
       pros: ['Excellent regex features', 'Multiple languages', 'Detailed explanations'],
       cons: ['Single tool only', 'Complex interface', 'No privacy focus'],
       rating: 4.0
@@ -83,14 +59,6 @@ export const Comparisons = () => {
       name: 'UUIDGenerator.net',
       url: 'https://uuidgenerator.net',
       description: 'UUID generator with multiple versions',
-      features: {
-        json: false,
-        base64: false,
-        hash: false,
-        uuid: true,
-        regex: false,
-        timestamp: false
-      },
       pros: ['Multiple UUID versions', 'Bulk generation'],
       cons: ['Single tool only', 'No privacy features', 'Basic interface'],
       rating: 3.5
@@ -99,28 +67,11 @@ export const Comparisons = () => {
       name: 'EpochConverter.com',
       url: 'https://epochconverter.com',
       description: 'Timestamp converter and calculator',
-      features: {
-        json: false,
-        base64: false,
-        hash: false,
-        uuid: false,
-        regex: false,
-        timestamp: true
-      },
       pros: ['Comprehensive timestamp features', 'Multiple formats'],
       cons: ['Single tool only', 'No privacy focus', 'Outdated design'],
       rating: 3.5
     }
   ];
-
-  const byteToolboxFeatures = {
-    json: true,
-    base64: true,
-    hash: true,
-    uuid: true,
-    regex: true,
-    timestamp: true
-  };
 
   const comparisonFeatures = [
     {
@@ -271,24 +222,6 @@ export const Comparisons = () => {
                 </div>
                 <p className="text-sm text-muted-foreground mb-4">{competitor.description}</p>
                 
-                <div className="mb-4">
-                  <h4 className="font-semibold text-foreground mb-2">Available Tools:</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {Object.entries(competitor.features).map(([tool, available]) => (
-                      <span
-                        key={tool}
-                        className={`px-2 py-1 rounded text-xs ${
-                          available
-                            ? 'bg-success/10 text-success border border-success/20'
-                            : 'bg-muted text-muted-foreground'
-                        }`}
-                      >
-                        {tool.toUpperCase()}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
                 <div className="mb-4">
                   <h4 className="font-semibold text-foreground mb-2">Pros:</h4>
                   <ul className="text-sm text-muted-foreground space-y-1">

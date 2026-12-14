@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { trackToolUsage, trackConversion, trackError } from '@/lib/analytics';
 import { Copy, Download, Clock, Calendar, RefreshCw } from 'lucide-react';
+import { parseDateInZone } from '@/lib/timezone';
 
 /**
  * Predefined examples for timestamp conversion testing
@@ -54,6 +55,10 @@ interface ConversionResult {
   local: string;
   relative: string;
   timezone: string;
+  /** Label of the selected display timezone, e.g. "JST (Japan)" */
+  selectedLabel: string;
+  /** The timestamp formatted in the selected display timezone */
+  selected: string;
 }
 
 /**
@@ -119,6 +124,10 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
   useEffect(() => {
     if (initialValue) {
       setInput(initialValue);
+      // Pick the matching input mode so date examples aren't parsed as numbers
+      setInputType(/^-?\d+(\.\d+)?$/.test(initialValue.trim()) ? 'timestamp' : 'date');
+      setResult(null);
+      setError('');
     }
   }, [initialValue]);
   const [currentTime, setCurrentTime] = useState(Date.now());
@@ -189,6 +198,44 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
     return `${prefix}${years} year${years !== 1 ? 's' : ''}${suffix}`;
   }, []);
 
+  /**
+   * Converts the input into every output format.
+   * Offset-less date strings are read as wall-clock time in the selected timezone.
+   * @throws {Error} When the input cannot be parsed
+   */
+  const computeResult = useCallback((value: string, type: 'timestamp' | 'date', zone: string): ConversionResult => {
+    let timestamp: number;
+
+    if (type === 'timestamp') {
+      const num = Number(value.trim());
+      if (!value.trim() || isNaN(num)) {
+        throw new Error('Invalid timestamp format');
+      }
+      // Handle seconds vs milliseconds
+      timestamp = Math.abs(num) < 10000000000 ? num * 1000 : num;
+    } else {
+      timestamp = parseDateInZone(value, zone);
+      if (isNaN(timestamp)) {
+        throw new Error('Invalid date format');
+      }
+    }
+
+    const tz = zone === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : zone;
+    const label = timezones.find((t) => t.value === zone)?.name ?? zone;
+
+    return {
+      timestamp: Math.floor(timestamp / 1000),
+      milliseconds: timestamp,
+      iso: new Date(timestamp).toISOString(),
+      utc: formatTimestamp(timestamp, 'UTC'),
+      local: formatTimestamp(timestamp, 'local'),
+      relative: getRelativeTime(timestamp),
+      timezone: tz,
+      selectedLabel: label,
+      selected: formatTimestamp(timestamp, zone),
+    };
+  }, [formatTimestamp, getRelativeTime]);
+
   const convertTimestamp = useCallback(() => {
     if (!input.trim()) {
       trackError('missing_input', 'Input is required', 'Timestamp Converter');
@@ -201,67 +248,58 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
     }
 
     try {
-      let timestamp: number;
-
-      if (inputType === 'timestamp') {
-        const num = parseFloat(input);
-        if (isNaN(num)) {
-          throw new Error('Invalid timestamp format');
-        }
-        
-        // Handle seconds vs milliseconds
-        timestamp = num < 10000000000 ? num * 1000 : num;
-      } else {
-        // Parse date string
-        const date = new Date(input);
-        if (isNaN(date.getTime())) {
-          throw new Error('Invalid date format');
-        }
-        timestamp = date.getTime();
-      }
-
-      const tz = selectedTimezone === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : selectedTimezone;
-
-      const conversionResult: ConversionResult = {
-        timestamp: Math.floor(timestamp / 1000),
-        milliseconds: timestamp,
-        iso: new Date(timestamp).toISOString(),
-        utc: formatTimestamp(timestamp, 'UTC'),
-        local: formatTimestamp(timestamp, 'local'),
-        relative: getRelativeTime(timestamp),
-        timezone: tz
-      };
+      const conversionResult = computeResult(input, inputType, selectedTimezone);
 
       setResult(conversionResult);
       setError('');
-      
-      // Track successful conversion
+
       trackToolUsage('Timestamp Converter', 'convert_timestamp', {
         input_type: inputType,
         input_length: input.length,
         timezone: selectedTimezone,
-        timestamp_value: timestamp
+        timestamp_value: conversionResult.milliseconds
       });
       trackConversion('timestamp_converted', 'Timestamp Converter');
-      
+
       toast({
         title: 'Conversion Successful',
         description: 'Timestamp converted successfully',
       });
     } catch (err) {
-      // Track error
       trackError('timestamp_conversion_failed', err instanceof Error ? err.message : 'Conversion failed', 'Timestamp Converter');
-      
+
       setError(err instanceof Error ? err.message : 'Conversion failed');
       setResult(null);
-      
+
       toast({
         title: 'Conversion Failed',
         description: err instanceof Error ? err.message : 'Invalid input',
         variant: 'destructive',
       });
     }
-  }, [input, inputType, selectedTimezone, formatTimestamp, getRelativeTime, toast]);
+  }, [input, inputType, selectedTimezone, computeResult, toast]);
+
+  /** Switching timezone recomputes an existing result rather than leaving it stale. */
+  const handleTimezoneChange = (zone: string) => {
+    setSelectedTimezone(zone);
+    if (!result) return;
+    try {
+      setResult(computeResult(input, inputType, zone));
+      setError('');
+    } catch (err) {
+      setResult(null);
+      setError(err instanceof Error ? err.message : 'Conversion failed');
+    }
+  };
+
+  /** Switching input mode starts fresh: input, result and error belong to the old mode. */
+  const handleInputTypeChange = (type: 'timestamp' | 'date') => {
+    if (type === inputType) return;
+    setInputType(type);
+    setInput('');
+    setResult(null);
+    setError('');
+  };
 
   const copyValue = async (value: string, label: string) => {
     await navigator.clipboard.writeText(value);
@@ -287,6 +325,7 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
       `ISO 8601: ${result.iso}`,
       `UTC: ${result.utc}`,
       `Local Time: ${result.local}`,
+      `${result.selectedLabel}: ${result.selected}`,
       `Relative: ${result.relative}`,
       `Timezone: ${result.timezone}`
     ].join('\n');
@@ -317,6 +356,8 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
   const useCurrentTime = () => {
     setInput(Math.floor(currentTime / 1000).toString());
     setInputType('timestamp');
+    setResult(null);
+    setError('');
     trackToolUsage('Timestamp Converter', 'use_current_time');
   };
 
@@ -330,6 +371,8 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
   const handleFillExample = (exampleInput: string) => {
     setInput(exampleInput);
     setInputType('timestamp');
+    setResult(null);
+    setError('');
     trackToolUsage('Timestamp Converter', 'fill_example', {
       example_length: exampleInput.length
     });
@@ -359,7 +402,7 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
           {/* Input Type Toggle */}
           <div className="flex items-center bg-secondary rounded-lg p-1">
             <button
-              onClick={() => setInputType('timestamp')}
+              onClick={() => handleInputTypeChange('timestamp')}
               className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
                 inputType === 'timestamp' 
                   ? 'bg-primary text-primary-foreground' 
@@ -369,7 +412,7 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
               Unix Timestamp
             </button>
             <button
-              onClick={() => setInputType('date')}
+              onClick={() => handleInputTypeChange('date')}
               className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
                 inputType === 'date' 
                   ? 'bg-primary text-primary-foreground' 
@@ -392,7 +435,7 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
               placeholder={
                 inputType === 'timestamp' 
                   ? 'Seconds (10 digits) or milliseconds (13 digits) — auto-detected' 
-                  : 'Enter date (e.g., 2024-01-01 or Jan 1, 2024)'
+                  : 'e.g. 2024-01-01 13:45:00, Jan 1, 2024, or 2024-01-01T13:45:00Z'
               }
               className="w-full px-4 py-2 bg-input border border-border rounded-lg font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
             />
@@ -401,16 +444,21 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
                 Auto-detect: values under 10,000,000,000 are treated as seconds; longer values as milliseconds.
               </p>
             )}
+            {inputType === 'date' && (
+              <p className="text-xs text-muted-foreground">
+                Dates without an offset (no Z, +09:00, UTC or GMT) are read in the selected timezone below.
+              </p>
+            )}
           </div>
 
           {/* Timezone Selection */}
           <div className="space-y-2">
             <label className="block text-sm font-medium text-foreground">
-              Display Timezone
+              Timezone
             </label>
             <select
               value={selectedTimezone}
-              onChange={(e) => setSelectedTimezone(e.target.value)}
+              onChange={(e) => handleTimezoneChange(e.target.value)}
               className="w-full px-4 py-2 bg-input border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
               {timezones.map((tz) => (
@@ -447,7 +495,7 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
           <div className="mb-6 p-4 sm:p-6 bg-destructive/10 border border-destructive/20 rounded-lg mx-4 sm:mx-6">
             <div className="flex items-center gap-2 text-destructive">
               <Clock className="w-4 h-4" />
-              <span className="font-medium">Error: {error}</span>
+              <span className="font-medium">{`Error: ${error}`}</span>
             </div>
           </div>
         )}
@@ -472,6 +520,10 @@ export const TimestampConverter = ({ initialValue = '' }: TimestampConverterProp
                 { label: 'ISO 8601', value: result.iso, icon: Calendar },
                 { label: 'UTC Time', value: result.utc, icon: Calendar },
                 { label: 'Local Time', value: result.local, icon: Calendar },
+                // Selected zone row (skipped when it would duplicate the UTC or Local row)
+                ...(result.selectedLabel === 'UTC' || result.selectedLabel === 'Local Time'
+                  ? []
+                  : [{ label: result.selectedLabel, value: result.selected, icon: Calendar }]),
                 { label: 'Relative Time', value: result.relative, icon: Clock }
               ].map((item, index) => (
                 <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-card border border-border rounded-lg gap-3">
