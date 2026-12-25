@@ -1,146 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ByteToolBox - Professional Developer Tools</title>
-    <meta name="description" content="ByteToolBox - Free online developer tools for JSON formatting, Base64 encoding, hash generation, UUID creation, regex testing, and timestamp conversion. Fast, secure, and privacy-focused tools that run locally in your browser." />
-    <meta name="author" content="ByteToolBox" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow" />
-    <meta name="bingbot" content="index, follow" />
-    
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://www.bytetoolbox.com/" />
-    <link rel="alternate" type="text/plain" href="https://www.bytetoolbox.com/llms.txt" title="LLM-readable site index" />
-    
-    <!-- Language and Geo -->
-    <meta name="language" content="English" />
-    <meta name="geo.region" content="US" />
-    <meta name="geo.placename" content="United States" />
-    
-    <!-- Additional SEO Meta Tags -->
-    <meta name="keywords" content="developer tools, JSON formatter, Base64 encoder, hash generator, UUID generator, regex tester, timestamp converter, online tools, free tools, web development, programming utilities" />
-    <meta name="classification" content="Developer Tools" />
-    <meta name="category" content="Technology" />
-    <meta name="coverage" content="Worldwide" />
-    <meta name="distribution" content="Global" />
-    <meta name="rating" content="General" />
-    <meta name="revisit-after" content="1 days" />
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png" />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.bytetoolbox.com/" />
-    <meta property="og:title" content="ByteToolBox - Professional Developer Tools" />
-    <meta property="og:description" content="Free online developer tools for JSON formatting, Base64 encoding, hash generation, UUID creation, regex testing, and timestamp conversion. Fast, secure, and privacy-focused tools." />
-    <meta property="og:image" content="https://www.bytetoolbox.com/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="ByteToolBox - Professional Developer Tools" />
-    <meta property="og:site_name" content="ByteToolBox" />
-    <meta property="og:locale" content="en_US" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://www.bytetoolbox.com/" />
-    <meta name="twitter:title" content="ByteToolBox - Professional Developer Tools" />
-    <meta name="twitter:description" content="Free online developer tools for JSON formatting, Base64 encoding, hash generation, UUID creation, regex testing, and timestamp conversion." />
-    <meta name="twitter:image" content="https://www.bytetoolbox.com/og-image.png" />
-    <meta name="twitter:image:alt" content="ByteToolBox - Professional Developer Tools" />
-    <meta name="twitter:site" content="@bytetoolbox" />
-    <meta name="twitter:creator" content="@bytetoolbox" />
-    
-    <!-- PWA Manifest -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--head-->
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
-    
-    <!-- Developer Tool Fonts with fallbacks -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&family=Cascadia+Code:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- Fallback fonts for offline use -->
-    <style>
-      @font-face {
-        font-family: 'Source Code Pro Fallback';
-        src: local('Monaco'), local('Menlo'), local('Consolas'), local('Courier New'), monospace;
-      }
-      @font-face {
-        font-family: 'Cascadia Code Fallback';
-        src: local('Monaco'), local('Menlo'), local('Consolas'), local('Courier New'), monospace;
-      }
-    </style>
-    
-    <!-- Structured Data (JSON-LD) -->
-    <script type="application/ld+json" data-seo-ld="true">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://www.bytetoolbox.com/#organization",
-          "name": "ByteToolBox",
-          "url": "https://www.bytetoolbox.com",
-          "logo": "https://www.bytetoolbox.com/android-chrome-512x512.png",
-          "description": "ByteToolBox provides free, privacy-first browser-based developer tools. Tools run locally in the user's browser."
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://www.bytetoolbox.com/#website",
-          "name": "ByteToolBox",
-          "url": "https://www.bytetoolbox.com",
-          "publisher": { "@id": "https://www.bytetoolbox.com/#organization" },
-          "inLanguage": "en-US"
-        },
-        {
-          "@type": "WebApplication",
-          "name": "ByteToolBox - Professional Developer Tools",
-          "description": "Free online developer tools for JSON formatting, Base64 encoding, hash generation, UUID creation, regex testing, and timestamp conversion. Fast, secure, and privacy-focused tools that run locally in your browser.",
-          "url": "https://www.bytetoolbox.com",
-          "applicationCategory": "DeveloperApplication",
-          "operatingSystem": "Web",
-          "isAccessibleForFree": true,
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-          },
-          "creator": { "@id": "https://www.bytetoolbox.com/#organization" },
-          "featureList": [
-            "JSON Formatter and Validator",
-            "Base64 Encoder and Decoder",
-            "Hash Generator (MD5, SHA-1, SHA-256, SHA-512)",
-            "UUID Generator (v4)",
-            "Regular Expression Tester",
-            "Timestamp Converter"
-          ],
-          "browserRequirements": "Requires JavaScript. Requires HTML5."
-        }
-      ]
-    }
-    </script>
-
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GMWFFMS19F"></script>
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-GMWFFMS19F');
+      (function () {
+        var saved;
+        try { saved = localStorage.getItem('bytetoolbox-ui-theme'); } catch (e) {}
+        var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+      })();
     </script>
+    <script type="module" src="/src/client.tsx"></script>
   </head>
-
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <body><!--body--></body>
 </html>

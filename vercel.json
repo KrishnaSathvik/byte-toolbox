@@ -1,79 +1,105 @@
 {
-  "headers": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
     {
-      "source": "/sitemap.xml",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/xml"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
+      "source": "/about",
+      "destination": "/",
+      "permanent": true
     },
     {
-      "source": "/robots.txt",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
+      "source": "/privacy",
+      "destination": "/",
+      "permanent": true
     },
     {
-      "source": "/llms.txt",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
+      "source": "/terms",
+      "destination": "/",
+      "permanent": true
     },
     {
-      "source": "/a7f3c91e4b6d28e05c1a9f47d3e8b260.txt",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "text/plain; charset=utf-8"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
+      "source": "/faq",
+      "destination": "/",
+      "permanent": true
     },
     {
-      "source": "/manifest.json",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
+      "source": "/comparisons",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/json-performance-large-applications",
+      "destination": "/blog/json-best-practices-api-development",
+      "permanent": true
+    },
+    {
+      "source": "/blog/base64-unicode-utf8-encoding-pitfalls",
+      "destination": "/blog/base64-encoding-when-and-why",
+      "permanent": true
+    },
+    {
+      "source": "/blog/timestamp-management-distributed-systems",
+      "destination": "/blog/iso-8601-dates-json-api-formatting",
+      "permanent": true
+    },
+    {
+      "source": "/blog/md5-sha1-password-hashing-security",
+      "destination": "/blog/sha-256-vs-sha-512-which-hash-should-you-use",
+      "permanent": true
+    },
+    {
+      "source": "/blog/mastering-regular-expressions-guide",
+      "destination": "/blog/regex-flags-javascript-developer-reference",
+      "permanent": true
+    },
+    {
+      "source": "/blog/modern-javascript-es6-features",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/privacy-first-developer-tools",
+      "destination": "/blog",
+      "permanent": true
     }
   ],
-  "rewrites": [
+  "headers": [
     {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap.xml"
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
     },
     {
-      "source": "/((?!api/|assets/|.*\\..*).*)",
-      "destination": "/index.html"
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ]
 }
