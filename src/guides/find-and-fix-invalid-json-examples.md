@@ -1,4 +1,5 @@
-title: How to Find and Fix Invalid JSON, With Real Errors
+title: How to find and fix invalid JSON
+summary: Trailing commas, quotes, comments and hidden characters.
 metaTitle: Fix Invalid JSON: Common Errors With Examples | ByteToolBox
 description: Find out why JSON fails to parse. Broken and fixed examples of trailing commas, single quotes, comments, bad escapes, hidden characters and missing brackets.
 topic: JSON

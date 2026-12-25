@@ -1,4 +1,5 @@
-title: ISO 8601 Dates in JSON APIs: Rules That Prevent Bugs
+title: ISO 8601 dates in JSON APIs: rules that prevent bugs
+summary: UTC, offsets, date-only fields and daylight saving.
 metaTitle: ISO 8601 Dates in JSON APIs: UTC, Offsets, Zones | ByteToolBox
 description: Write dates in JSON that every client reads the same way. Covers UTC and offsets, date-only fields, future events, daylight saving and server clock drift.
 topic: Time

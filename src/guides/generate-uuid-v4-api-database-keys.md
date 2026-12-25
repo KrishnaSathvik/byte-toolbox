@@ -1,4 +1,5 @@
-title: Generating UUID v4 for APIs and Databases
+title: Generating UUID v4 for APIs and databases
+summary: One line in each language, and how to store them.
 metaTitle: Generate UUID v4 in JavaScript, Python, SQL, Go | ByteToolBox
 description: One-line ways to generate a UUID v4 in JavaScript, Python, SQL, Go, Java and the shell, plus how the format works, collisions, and storing them well.
 topic: UUID

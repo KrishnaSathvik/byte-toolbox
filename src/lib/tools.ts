@@ -11,8 +11,6 @@ export interface Tool {
   short: string;
   /** One line under the heading and on the home page */
   summary: string;
-  /** Real input and output shown on the home page */
-  sample: { input: string; output: string };
   metaTitle: string;
   metaDescription: string;
   ogImage: string;
@@ -28,7 +26,6 @@ export const TOOLS: Tool[] = [
     name: 'JSON Formatter',
     short: 'JSON',
     summary: 'Format, validate and minify JSON. Errors point to the line and column.',
-    sample: { input: '{"id":7}', output: '{\n  "id": 7\n}' },
     metaTitle: 'JSON Formatter, Validator & Minifier | ByteToolBox',
     metaDescription:
       'Paste JSON to format, validate or minify it as you type. Shows the line and column of syntax errors, sorts keys, and keeps your data in the browser.',
@@ -67,8 +64,7 @@ export const TOOLS: Tool[] = [
     path: '/base64',
     name: 'Base64 Encoder & Decoder',
     short: 'Base64',
-    summary: 'Encode text or files to Base64 and decode it back, with UTF-8 and URL-safe output.',
-    sample: { input: 'Hello, world', output: 'SGVsbG8sIHdvcmxk' },
+    summary: 'Encode text or files and decode them back, with UTF-8 and URL-safe.',
     metaTitle: 'Base64 Encode & Decode: Text, Files, URL-safe | ByteToolBox',
     metaDescription:
       'Encode or decode Base64 as you type. Handles emoji and other UTF-8 text, files up to 10 MB, and the URL-safe alphabet used in JWTs. Runs in your browser.',
@@ -107,7 +103,6 @@ export const TOOLS: Tool[] = [
     name: 'Hash Generator',
     short: 'Hash',
     summary: 'SHA-256, SHA-512, SHA-1 and MD5 of text or files, with a checksum to compare.',
-    sample: { input: 'abc', output: 'ba7816bf8f01cfea414140de5dae2223…' },
     metaTitle: 'Hash Generator: SHA-256, SHA-512, SHA-1, MD5 | ByteToolBox',
     metaDescription:
       'Get the SHA-256, SHA-512, SHA-1 and MD5 of text or a file at the same time, then paste a published checksum to see if it matches. Nothing is uploaded.',
@@ -147,7 +142,6 @@ export const TOOLS: Tool[] = [
     name: 'UUID Generator',
     short: 'UUID',
     summary: 'Random version 4 UUIDs, one or a thousand, in the format you need.',
-    sample: { input: 'v4', output: '3f2b8c1e-9a47-4d06-b5e1-7c0d2f6a8b94' },
     metaTitle: 'UUID v4 Generator: 1 to 1,000 at Once | ByteToolBox',
     metaDescription:
       'Generate random UUID v4 values, up to 1,000 at a time. Copy one or all of them, in upper case or without hyphens. Made in your browser with secure randomness.',
@@ -187,7 +181,6 @@ export const TOOLS: Tool[] = [
     name: 'Regex Tester',
     short: 'Regex',
     summary: 'Test JavaScript regular expressions with live matches, groups and flags.',
-    sample: { input: '/\\d+/g  a12 b345', output: '12, 345' },
     metaTitle: 'JavaScript Regex Tester with Live Matches | ByteToolBox',
     metaDescription:
       'Type a JavaScript regular expression and see matches, capture groups and positions as you edit. Toggle g, i, m, s, u and y flags. Runs in your browser.',
@@ -226,7 +219,6 @@ export const TOOLS: Tool[] = [
     name: 'Unix Timestamp Converter',
     short: 'Timestamp',
     summary: 'Turn epoch seconds or milliseconds into dates, and dates back into epoch time.',
-    sample: { input: '1700000000', output: '2023-11-14T22:13:20.000Z' },
     metaTitle: 'Unix Timestamp to Date Converter (Epoch) | ByteToolBox',
     metaDescription:
       'Convert a Unix timestamp to a date, or a date to epoch time. Detects seconds or milliseconds and shows ISO 8601, UTC, your local time and any time zone.',

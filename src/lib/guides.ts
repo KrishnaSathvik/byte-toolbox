@@ -2,6 +2,8 @@ export interface Guide {
   slug: string;
   path: string;
   title: string;
+  /** One short line for lists */
+  summary: string;
   metaTitle: string;
   description: string;
   topic: string;
@@ -33,6 +35,7 @@ export function parseGuide(slug: string, source: string): Guide {
     slug,
     path: `/blog/${slug}`,
     title: need('title'),
+    summary: need('summary'),
     metaTitle: need('metaTitle'),
     description: need('description'),
     topic: need('topic'),

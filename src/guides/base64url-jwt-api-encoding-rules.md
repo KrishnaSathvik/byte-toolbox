@@ -1,4 +1,5 @@
-title: Base64URL in JWTs and APIs: The Rules People Miss
+title: Base64URL in JWTs and APIs: the rules people miss
+summary: Swapped characters, missing padding and reading a token.
 metaTitle: Base64URL vs Base64: JWTs, Padding and Decoding | ByteToolBox
 description: How Base64URL differs from Base64, why JWTs use it, how to add missing padding, and how to decode a JWT payload in JavaScript, Node and Python.
 topic: Base64

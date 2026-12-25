@@ -1,4 +1,5 @@
-title: How to Check a File With Its SHA-256 Checksum
+title: How to check a file with its SHA-256 checksum
+summary: On Windows, macOS, Linux or in your browser.
 metaTitle: Verify a SHA-256 Checksum on Windows, Mac, Linux | ByteToolBox
 description: Check a download against its published SHA-256 checksum on Windows, macOS, Linux or in your browser, and learn what a match does and does not prove.
 topic: Hashing

@@ -1,4 +1,5 @@
-title: JavaScript Regex: Flags, Syntax and Patterns That Work
+title: JavaScript regex: flags, syntax and patterns that work
+summary: A cheat sheet, tested patterns and common mistakes.
 metaTitle: JavaScript Regex Flags and Syntax Cheat Sheet | ByteToolBox
 description: What the g, i, m, s, u, y, d and v regex flags do in JavaScript, a syntax cheat sheet, tested patterns, and the mistakes behind slow or missing matches.
 topic: Regex

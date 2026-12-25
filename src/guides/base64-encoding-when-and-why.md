@@ -1,4 +1,5 @@
-title: Base64 Encoding: When to Use It, and How to Get Unicode Right
+title: Base64 encoding: when to use it, and how to get Unicode right
+summary: What it is for, what it costs, and why btoa fails on emoji.
 metaTitle: Base64 Encoding Explained: Uses, Size and Unicode | ByteToolBox
 description: What Base64 does, when it helps, why it adds 33 percent, and how to encode emoji and UTF-8 text without the btoa InvalidCharacterError.
 topic: Base64

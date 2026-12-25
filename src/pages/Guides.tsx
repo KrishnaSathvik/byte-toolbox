@@ -7,18 +7,18 @@ const longDate = (iso: string) =>
   new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
 
 /** Keeps names such as SHA-256 on one line. */
-const title = (text: string) =>
+export const guideTitle = (text: string) =>
   text.split(/(SHA-\d+|UTF-8|ISO 8601)/).map((part, i) => (i % 2 ? <span key={i} className="keep">{part}</span> : part));
 
-export function GuideList({ guides, descriptions = false }: { guides: Guide[]; descriptions?: boolean }) {
+export function GuideList({ guides, summaries = false }: { guides: Guide[]; summaries?: boolean }) {
   return (
-    <ul className={descriptions ? 'guide-list guide-list-full' : 'guide-list'}>
+    <ul className={summaries ? 'guide-list guide-list-full' : 'guide-list'}>
       {guides.map((guide) => (
         <li key={guide.slug}>
           <a href={guide.path}>
             <span className="guide-topic">{guide.topic}</span>
-            <span className="guide-title">{title(guide.title)}</span>
-            {descriptions && <span className="guide-text">{guide.description}</span>}
+            <span className="guide-title">{guideTitle(guide.title)}</span>
+            {summaries && <span className="guide-text">{guide.summary}</span>}
           </a>
         </li>
       ))}
@@ -34,7 +34,7 @@ export function GuidesPage() {
         <p>Short answers to the problems behind the tools, with code you can copy.</p>
       </div>
       <div className="wrap">
-        <GuideList guides={GUIDES} descriptions />
+        <GuideList guides={GUIDES} summaries />
       </div>
     </Layout>
   );
@@ -49,7 +49,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
           <p className="crumb">
             <a href="/blog">Guides</a> <span aria-hidden="true">/</span> {guide.topic}
           </p>
-          <h1>{title(guide.title)}</h1>
+          <h1>{guideTitle(guide.title)}</h1>
           <p className="guide-date">
             Updated <time dateTime={guide.updated}>{longDate(guide.updated)}</time>
           </p>

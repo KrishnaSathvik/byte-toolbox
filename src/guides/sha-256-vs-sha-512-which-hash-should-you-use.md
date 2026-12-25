@@ -1,4 +1,5 @@
-title: SHA-256 vs SHA-512: Which Hash Should You Use?
+title: SHA-256 vs SHA-512: which hash should you use?
+summary: Security, speed, and why neither is right for passwords.
 metaTitle: SHA-256 vs SHA-512: Which Should You Use? | ByteToolBox
 description: SHA-256 is the right default for checksums and signatures. See when SHA-512 is better, how speed compares, and why MD5 and SHA-1 are out, passwords included.
 topic: Hashing

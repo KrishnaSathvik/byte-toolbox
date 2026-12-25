@@ -43,20 +43,15 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
       <main id="main">{children}</main>
       <footer className="foot">
         <div className="wrap foot-row">
-          <div>
-            <h2>More tools</h2>
-            <ul className="sisters">
-              {SISTER_SITES.map((site) => (
-                <li key={site.url}>
-                  <a href={site.url}>{site.name}</a>
-                  <span>{site.blurb}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p>
-            Your input stays in your browser. Visits are counted without cookies. <a href="https://github.com/KrishnaSathvik/byte-toolbox">Source on GitHub</a>
-          </p>
+          <p>Also check</p>
+          <ul>
+            {SISTER_SITES.map((site) => (
+              <li key={site.url}>
+                <a href={site.url}>{site.name}</a>
+                <span>{site.blurb}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </footer>
     </>

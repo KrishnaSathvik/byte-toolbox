@@ -1,4 +1,5 @@
-title: JSON for APIs: Rules That Keep Payloads Reliable and Fast
+title: JSON for APIs: keep payloads reliable and fast
+summary: Naming, nulls, errors, paging and large responses.
 metaTitle: JSON API Best Practices: Structure, Errors, Speed | ByteToolBox
 description: Practical rules for JSON APIs, from validation, naming, null and error formats to dates, large numbers, paging, compression and parsing big payloads.
 topic: JSON

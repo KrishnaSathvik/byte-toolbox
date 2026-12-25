@@ -49,9 +49,21 @@ describe('every page', () => {
   });
 });
 
-it('the home page opens every tool and every guide', () => {
-  const home = links(renderPage('/').body);
-  for (const item of [...TOOLS, ...GUIDES]) expect(home).toContain(item.path);
+it('the home page opens every tool, four guides and the full list', () => {
+  const { body } = renderPage('/');
+  const home = links(body);
+  for (const tool of TOOLS) expect(home).toContain(tool.path);
+  expect(home.filter((href) => href.startsWith('/blog/'))).toHaveLength(4);
+  expect(body.replace(/<[^>]+>|<!-- -->/g, '')).toContain(`All ${GUIDES.length} guides`);
+});
+
+it('the guides page opens every guide', () => {
+  const list = links(renderPage('/blog').body);
+  for (const guide of GUIDES) expect(list).toContain(guide.path);
+});
+
+it('every page links the two other sites in the footer', () => {
+  for (const path of paths) expect(links(renderPage(path).body)).toEqual(expect.arrayContaining(['https://www.textcraft.dev/', 'https://www.securetools.dev/']));
 });
 
 it('tool pages include the working tool and its answers', () => {

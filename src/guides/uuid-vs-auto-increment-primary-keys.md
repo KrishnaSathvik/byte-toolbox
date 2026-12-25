@@ -1,4 +1,5 @@
-title: UUID vs Auto-increment: Choosing a Primary Key
+title: UUID vs auto-increment: choosing a primary key
+summary: Size, speed and safety, and when to use both.
 metaTitle: UUID vs Auto-increment Primary Keys Compared | ByteToolBox
 description: Integers are smaller and faster, UUIDs can be made anywhere and reveal nothing. Compare size, inserts and safety, and see when UUID v7 or both is best.
 topic: UUID
