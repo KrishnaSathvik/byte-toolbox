@@ -1,4 +1,3 @@
-import { inject } from '@vercel/analytics';
 import type { ComponentType } from 'react';
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource-variable/geist-mono/wght.css';
@@ -75,4 +74,3 @@ showCurrentTool();
 addCopyButtons();
 void startTool();
 removeOldServiceWorker().catch(() => {});
-if (import.meta.env.PROD) inject({ mode: 'production' });
