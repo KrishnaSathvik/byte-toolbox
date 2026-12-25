@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { SISTER_SITES } from '@/lib/site';
-import { TOOLS } from '@/lib/tools';
 
 export function Logo() {
   return (
@@ -55,21 +54,5 @@ export function Layout({ path, children }: { path: string; children: ReactNode }
         </div>
       </footer>
     </>
-  );
-}
-
-export function ToolStrip({ current }: { current: string }) {
-  return (
-    <nav className="strip" aria-label="Tools">
-      <ul className="wrap">
-        {TOOLS.map((tool) => (
-          <li key={tool.path}>
-            <a href={tool.path} aria-current={tool.path === current ? 'page' : undefined}>
-              {tool.short}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

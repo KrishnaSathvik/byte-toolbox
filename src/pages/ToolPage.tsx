@@ -1,4 +1,4 @@
-import { Layout, ToolStrip } from '@/components/Layout';
+import { Layout } from '@/components/Layout';
 import { Markdown } from '@/components/Markdown';
 import { guidesForTool } from '@/lib/guides';
 import { TOOL_HELP } from '@/lib/toolHelp';
@@ -9,8 +9,10 @@ import { GuideList } from './Guides';
 export function ToolPage({ tool, toolHtml }: { tool: Tool; toolHtml: string }) {
   return (
     <Layout path={tool.path}>
-      <ToolStrip current={tool.path} />
       <div className="wrap tool-head">
+        <nav className="crumb" aria-label="Breadcrumb">
+          <a href="/">All tools</a> <span aria-hidden="true">/</span> {tool.name}
+        </nav>
         <h1>{tool.name}</h1>
         <p>{tool.summary}</p>
       </div>

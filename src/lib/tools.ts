@@ -7,8 +7,6 @@ export interface Tool {
   path: string;
   /** Full name, used as the page heading and in links */
   name: string;
-  /** Short name for the tool strip */
-  short: string;
   /** One line under the heading and on the home page */
   summary: string;
   metaTitle: string;
@@ -24,7 +22,6 @@ export const TOOLS: Tool[] = [
   {
     path: '/json-formatter',
     name: 'JSON Formatter',
-    short: 'JSON',
     summary: 'Format, validate and minify JSON. Errors point to the line and column.',
     metaTitle: 'JSON Formatter, Validator & Minifier | ByteToolBox',
     metaDescription:
@@ -63,7 +60,6 @@ export const TOOLS: Tool[] = [
   {
     path: '/base64',
     name: 'Base64 Encoder & Decoder',
-    short: 'Base64',
     summary: 'Encode text or files and decode them back, with UTF-8 and URL-safe.',
     metaTitle: 'Base64 Encode & Decode: Text, Files, URL-safe | ByteToolBox',
     metaDescription:
@@ -101,7 +97,6 @@ export const TOOLS: Tool[] = [
   {
     path: '/hash',
     name: 'Hash Generator',
-    short: 'Hash',
     summary: 'SHA-256, SHA-512, SHA-1 and MD5 of text or files, with a checksum to compare.',
     metaTitle: 'Hash Generator: SHA-256, SHA-512, SHA-1, MD5 | ByteToolBox',
     metaDescription:
@@ -140,7 +135,6 @@ export const TOOLS: Tool[] = [
   {
     path: '/uuid',
     name: 'UUID Generator',
-    short: 'UUID',
     summary: 'Random version 4 UUIDs, one or a thousand, in the format you need.',
     metaTitle: 'UUID v4 Generator: 1 to 1,000 at Once | ByteToolBox',
     metaDescription:
@@ -179,7 +173,6 @@ export const TOOLS: Tool[] = [
   {
     path: '/regex',
     name: 'Regex Tester',
-    short: 'Regex',
     summary: 'Test JavaScript regular expressions with live matches, groups and flags.',
     metaTitle: 'JavaScript Regex Tester with Live Matches | ByteToolBox',
     metaDescription:
@@ -217,7 +210,6 @@ export const TOOLS: Tool[] = [
   {
     path: '/timestamp',
     name: 'Unix Timestamp Converter',
-    short: 'Timestamp',
     summary: 'Turn epoch seconds or milliseconds into dates, and dates back into epoch time.',
     metaTitle: 'Unix Timestamp to Date Converter (Epoch) | ByteToolBox',
     metaDescription:

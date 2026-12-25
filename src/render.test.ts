@@ -71,6 +71,7 @@ it('tool pages include the working tool and its answers', () => {
     const { body } = renderPage(tool.path);
     expect(body).toContain(`data-tool="${tool.path}"`);
     expect(body).toMatch(/<(textarea|input|button)/);
+    expect(body).toContain('<a href="/">All tools</a>');
     for (const faq of tool.faqs) expect(body).toContain('<h3>' + faq.question.replace(/"/g, '&quot;') + '</h3>');
   }
 });

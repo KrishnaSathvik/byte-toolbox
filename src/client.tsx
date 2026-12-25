@@ -62,15 +62,7 @@ async function removeOldServiceWorker() {
   }
 }
 
-/** On a phone the row of tools scrolls, so bring the current one into view. */
-function showCurrentTool() {
-  const strip = document.querySelector<HTMLElement>('.strip ul');
-  const current = strip?.querySelector<HTMLElement>('[aria-current]');
-  if (strip && current) strip.scrollLeft = current.offsetLeft + current.offsetWidth - strip.clientWidth + 16;
-}
-
 startThemeToggle();
-showCurrentTool();
 addCopyButtons();
 void startTool();
 removeOldServiceWorker().catch(() => {});

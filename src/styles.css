@@ -481,56 +481,16 @@ button {
 
 /* Tool pages */
 
-.strip {
-  border-bottom: 1px solid var(--line);
-}
-
-.strip ul {
-  position: relative;
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.strip a {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding-inline: 1rem;
-  color: var(--soft);
-  font-size: 0.9688rem;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.strip li:first-child a {
-  margin-left: -1rem;
-}
-
-.strip li:first-child a[aria-current] {
-  margin-left: 0;
-}
-
-.strip a:hover {
-  color: var(--blue);
-}
-
-.strip a[aria-current] {
-  background: var(--blue-fill);
-  color: var(--on-blue);
-}
-
-.strip a:focus-visible {
-  outline-offset: -3px;
-}
-
 .tool-head {
   padding-block: 1.6rem 1.1rem;
 }
 
 .tool-head h1 {
   font-size: clamp(1.6rem, 1.4rem + 0.9vw, 2rem);
+}
+
+.tool-head .crumb {
+  margin-bottom: 0.45rem;
 }
 
 .tool-head p {
@@ -1514,14 +1474,6 @@ mark {
     height: 3.5rem;
   }
 
-  .strip a {
-    padding-inline: 0.7rem;
-  }
-
-  .strip li:first-child a {
-    margin-left: -0.7rem;
-  }
-
   .home-head p,
   .page-head p,
   .tool-head p {
@@ -1625,8 +1577,7 @@ mark {
     border-color: CanvasText;
   }
 
-  .choice input:checked + span,
-  .strip a[aria-current] {
+  .choice input:checked + span {
     outline: 2px solid Highlight;
     outline-offset: -4px;
   }

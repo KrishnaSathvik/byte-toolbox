@@ -1,6 +1,6 @@
 title: Unix timestamp to date and back: a cheat sheet
 summary: Code to copy for ten languages, databases and shells.
-metaTitle: Unix Timestamp to Date: Code in 7 Languages | ByteToolBox
+metaTitle: Unix Timestamp to Date: Code to Copy | ByteToolBox
 description: Convert a Unix timestamp to a date and back in JavaScript, Python, SQL, Go, PHP, Bash and Excel. Covers seconds vs milliseconds, 1970 dates and time zones.
 topic: Time
 tool: /timestamp
