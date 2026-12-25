@@ -6,7 +6,7 @@ topic: Base64
 tool: /base64
 date: 2025-09-04
 updated: 2026-12-25
-related: base64url-jwt-api-encoding-rules, verify-file-integrity-sha-256-checksum
+related: base64-vs-utf-8, base64url-jwt-api-encoding-rules
 ---
 Base64 turns any bytes into 64 plain text characters. Use it when binary data has to pass through something that only takes text, such as a JSON field, an email or a data URL. It does not hide anything, and it makes the data about a third bigger.
 
@@ -46,7 +46,7 @@ btoa('Hello'); // "SGVsbG8="
 btoa('Hello 🌍'); // InvalidCharacterError
 ```
 
-Base64 works on bytes, so turn the text into UTF-8 bytes first. This pair handles every language and emoji.
+Base64 works on bytes, so turn the text into UTF-8 bytes first. ([Base64 vs UTF-8](/blog/base64-vs-utf-8) explains the two steps.) This pair handles every language and emoji.
 
 ```javascript
 function encodeText(text) {

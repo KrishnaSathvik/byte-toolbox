@@ -6,7 +6,7 @@ topic: Hashing
 tool: /hash
 date: 2026-06-24
 updated: 2026-12-25
-related: verify-file-integrity-sha-256-checksum, base64-encoding-when-and-why
+related: hs256-vs-hs512-jwt-signing, verify-file-integrity-sha-256-checksum
 ---
 Use SHA-256 unless something tells you otherwise. It is secure, every tool supports it, and its output is half as long. Choose SHA-512 when a standard asks for it, or when you hash a lot of data on 64-bit machines without SHA hardware support. Use neither for passwords.
 
@@ -44,6 +44,8 @@ import { createHmac } from 'node:crypto';
 
 const signature = createHmac('sha256', secret).update(body).digest('hex');
 ```
+
+JWTs do exactly this. [HS256 vs HS512](/blog/hs256-vs-hs512-jwt-signing) covers the choice there.
 
 ## Which is faster?
 

@@ -6,7 +6,7 @@ topic: UUID
 tool: /uuid
 date: 2026-06-24
 updated: 2026-12-25
-related: uuid-vs-auto-increment-primary-keys, json-best-practices-api-development
+related: generate-uuid-retool-postman-mysql, uuid-vs-auto-increment-primary-keys
 ---
 A version 4 UUID is a random 128-bit ID that any machine can make without asking another one. Most languages build it in, so you rarely need a package. For a quick batch of test data, use the [UUID Generator](/uuid).
 
@@ -40,6 +40,8 @@ UUID.randomUUID().toString();
 ```bash
 uuidgen
 ```
+
+In Retool, Postman, MySQL, Databricks or Snowflake, use [these one-liners](/blog/generate-uuid-retool-postman-mysql).
 
 Never build one from `Math.random()`. It isn't made for unique IDs, and its next values can be predicted.
 

@@ -95,4 +95,4 @@ In Python, `datetime.fromtimestamp(ts)` without `tz` uses the zone of the machin
 
 ## Timestamp or ISO string?
 
-Use a number to sort, subtract or save space. Use an ISO 8601 string in JSON that people will read. [ISO 8601 dates in JSON APIs](/blog/iso-8601-dates-json-api-formatting) shows how to write those safely.
+Use a number to sort, subtract or save space. Use an ISO 8601 string in JSON that people will read. [The ISO 8601 cheat sheet](/blog/iso-8601-dates-json-api-formatting) shows how to write those safely.

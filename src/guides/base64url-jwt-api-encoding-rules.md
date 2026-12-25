@@ -6,7 +6,7 @@ topic: Base64
 tool: /base64
 date: 2026-06-24
 updated: 2026-12-25
-related: base64-encoding-when-and-why, find-and-fix-invalid-json-examples
+related: fix-base64-padding-errors, hs256-vs-hs512-jwt-signing
 ---
 Base64URL is Base64 with two characters swapped and the padding usually dropped. It exists because `+`, `/` and `=` all mean something in a URL. JWTs use it for all three parts. It is still encoding, so anyone who holds a token can read what is inside.
 
@@ -53,6 +53,8 @@ import base64
 def decode_segment(segment):
     return base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4))
 ```
+
+If you already have an error such as `Invalid header padding`, see [Base64 padding errors](/blog/fix-base64-padding-errors).
 
 ## Reading a JWT
 

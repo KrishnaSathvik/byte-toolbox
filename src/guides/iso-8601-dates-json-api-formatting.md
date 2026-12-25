@@ -1,29 +1,103 @@
-title: ISO 8601 dates in JSON APIs: rules that prevent bugs
-summary: UTC, offsets, date-only fields and daylight saving.
-metaTitle: ISO 8601 Dates in JSON APIs: UTC, Offsets, Zones | ByteToolBox
-description: Write dates in JSON that every client reads the same way. Covers UTC and offsets, date-only fields, future events, daylight saving and server clock drift.
+title: ISO 8601 date format: cheat sheet and rules for JSON APIs
+summary: Every form with an example, and the mistakes that cause bugs.
+metaTitle: ISO 8601 Date and Time Format: Cheat Sheet | ByteToolBox
+description: The ISO 8601 format with examples: dates, times, UTC and offsets, week dates, durations and intervals. Plus what each language can read, and rules for APIs.
 topic: Time
 tool: /timestamp
 date: 2026-06-24
 updated: 2026-12-25
 related: unix-timestamp-to-date-developer-cheat-sheet, json-best-practices-api-development
 ---
-JSON has no date type, so a date is a string that both sides have to agree on. For a moment in time, send ISO 8601 in UTC with a `Z`: `"2026-06-24T14:30:00Z"`. For a birthday, send only the date. For a future meeting, send the local time and the name of the time zone too.
+ISO 8601 is the international standard for writing dates and times as text. It goes from the largest unit to the smallest: `2026-12-25T14:30:00Z` is 25 December 2026 at 14:30 UTC. Because of that order, sorting the text also sorts by time, as long as every value is in UTC and has the same form.
 
-## The parts
+## The format
 
 ```text
-2026-06-24T14:30:00.123-05:00
+2026-12-25T14:30:00.123-05:00
 date       time     ms  offset from UTC
 ```
 
-`Z` means an offset of zero, the same as `+00:00`. These two are the same instant.
+- Months, days, hours, minutes and seconds always have two digits. Write `09`, not `9`.
+- `T` separates the date from the time.
+- Hours run from `00` to `23`. There is no AM or PM.
+- `Z` means UTC, the same as `+00:00`.
+
+## Cheat sheet
+
+| Example | Meaning |
+|---|---|
+| `2026-12-25` | A date: 25 December 2026 |
+| `2026-12` | A month |
+| `2026-12-25T14:30:00Z` | Date and time in UTC |
+| `2026-12-25T09:30:00-05:00` | The same instant, written in New York |
+| `2026-12-25T14:30:00.123Z` | With milliseconds |
+| `2026-12-25T14:30:00` | No zone: local time somewhere. Avoid it |
+| `20261225T143000Z` | Basic form, without separators. Good for file names |
+| `2026-W52` | Week 52 of 2026 |
+| `2026-W52-5` | Friday of that week, 25 December |
+| `2026-359` | Day 359 of the year, 25 December |
+| `PT1H30M` | A duration: 1 hour 30 minutes |
+| `2026-12-25T14:00Z/PT1H` | An interval: one hour from 14:00 UTC |
+| `R5/2026-12-25T14:00Z/P1D` | Repeats 5 times, a day apart |
+
+### Durations
+
+A duration starts with `P`. A `T` comes before hours, minutes and seconds.
+
+| Example | Meaning |
+|---|---|
+| `P3D` | 3 days |
+| `P2W` | 2 weeks |
+| `P1M` | 1 month |
+| `PT1M` | 1 minute |
+| `P1Y2M10DT2H30M` | 1 year, 2 months, 10 days, 2 hours, 30 minutes |
+
+The `T` is easy to forget, and `P1M` and `PT1M` are very different. Also, `P1D` and `PT24H` are not always equal, because a day is 23 or 25 hours long when the clocks change.
+
+### Week numbers
+
+Weeks start on Monday, and week 1 is the one with the year's first Thursday. So the first days of January can belong to the last week of the year before: 1 January 2027 is `2026-W53-5`. When you print a week number, print the week's own year next to it.
+
+### Midnight
+
+Write `00:00:00`. The standard also has `24:00:00` for the end of a day, but support is mixed. JavaScript accepts it as the start of the next day, and Python 3.13 refuses it.
+
+## What your language can read
+
+Every parser covers only part of the standard. We gave the same strings to JavaScript's `Date` and Python's `datetime.fromisoformat`.
+
+| Input | JavaScript | Python 3.13 |
+|---|---|---|
+| `2026-12-25T14:30:00Z` | Yes | Yes |
+| `20261225T143000Z` | No | Yes |
+| `2026-W52-5` | No | Yes |
+| `2026-359` | No | No |
+| `2026-12` | Yes, as the first day | No |
+
+Before Python 3.11, `fromisoformat` refused the first three as well.
+
+If you write a spec, name [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) instead. It is the short, strict part of ISO 8601 that APIs really use: full date, full time, and always a `Z` or an offset.
+
+## Write one
 
 ```javascript
-Date.parse('2026-06-24T14:30:00Z') === Date.parse('2026-06-24T09:30:00-05:00'); // true
+new Date(Date.UTC(2026, 11, 25, 14, 30)).toISOString(); // "2026-12-25T14:30:00.000Z"
 ```
 
-If you write a spec, name [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339). It is the short, strict part of ISO 8601 that APIs really use. Full ISO 8601 also allows week dates and durations, which many parsers can't read.
+```python
+from datetime import datetime, timezone
+
+datetime.now(timezone.utc).isoformat(timespec="seconds")
+# '2026-12-25T14:30:00+00:00'
+```
+
+```bash
+date -u +%Y-%m-%dT%H:%M:%SZ
+```
+
+`toISOString` always gives UTC. In Python, pass a time zone, because `datetime.now()` alone has none and `isoformat()` then leaves the offset off.
+
+The rest of this guide is about using these strings in an API without surprises.
 
 ## Always include the Z or an offset
 

@@ -58,7 +58,7 @@ Send database IDs that can grow past that as strings. For money, use whole cents
 
 ## Use one date format
 
-Use ISO 8601 with a zone, like `2026-06-24T14:30:00Z`. [ISO 8601 dates in JSON APIs](/blog/iso-8601-dates-json-api-formatting) has the details.
+Use ISO 8601 with a zone, like `2026-06-24T14:30:00Z`. [The ISO 8601 cheat sheet](/blog/iso-8601-dates-json-api-formatting) has the details.
 
 ## Make errors as predictable as data
 

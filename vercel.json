@@ -40,7 +40,7 @@
     },
     {
       "source": "/blog/base64-unicode-utf8-encoding-pitfalls",
-      "destination": "/blog/base64-encoding-when-and-why",
+      "destination": "/blog/base64-vs-utf-8",
       "permanent": true
     },
     {

@@ -9,7 +9,7 @@ function checkSamples(markdown: string): number {
   const context = vm.createContext({ Buffer, btoa, atob, TextEncoder, TextDecoder, URL });
   let checked = 0;
   for (const [, code] of markdown.matchAll(/```javascript\n([\s\S]*?)```/g)) {
-    if (/^import |await /m.test(code)) continue;
+    if (/^import |await |^return /m.test(code)) continue;
     let pending = '';
     for (const line of code.split('\n')) {
       const claim = /^(.*;) \/\/ (true|false|\d+|"[^"]*"|\[.*\]|\w+Error)$/.exec(line);
@@ -58,7 +58,7 @@ describe('guide details', () => {
     expect(guide.related.map((slug) => GUIDES.some((other) => other.slug === slug))).not.toContain(false);
     expect(guide.related).not.toContain(guide.slug);
     expect(guide.updated >= guide.date).toBe(true);
-    expect(guide.body).not.toMatch(/^# /m);
+    expect(guide.body.replace(/```[\s\S]*?```/g, '')).not.toMatch(/^# /m);
     expect(guide.body.match(/```/g)?.length ?? 0).toSatisfy((n: number) => n % 2 === 0);
   });
 });
