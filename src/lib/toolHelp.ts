@@ -117,7 +117,7 @@ The other 122 bits are random. You would need about 2.7 quintillion of them befo
 
 | Format | Used by |
 |---|---|
-| Lower case with hyphens | PostgreSQL, most APIs, the standard itself |
+| Lower case with hyphens | PostgreSQL, and most APIs and libraries |
 | Upper case | Some Windows and Apple tools |
 | Without hyphens | File names, and systems that store 32 characters |
 

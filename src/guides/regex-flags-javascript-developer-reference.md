@@ -121,7 +121,7 @@ Some patterns get twice as slow with every extra character. The usual cause is a
 /^(a+)+$/.test('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!');
 ```
 
-The engine tries every way to split the letters between the two `+` signs, which is about a billion ways here. `/^a+$/` says the same thing and answers at once.
+The engine tries every way to split the letters between the two `+` signs, which is more than 500 million ways here. `/^a+$/` says the same thing and answers at once.
 
 If the pattern or the text comes from users, limit the length and run it somewhere you can stop, such as a worker with a time limit. The [Regex Tester](/regex) does that and stops a pattern after one second.
 

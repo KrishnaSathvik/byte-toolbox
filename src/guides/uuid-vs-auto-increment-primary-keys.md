@@ -31,6 +31,8 @@ On a table of a few hundred thousand rows you are unlikely to notice. At hundred
 
 Version 7 fixes most of this. It starts with a timestamp, so new keys land near the end, much like integers.
 
+SQL Server is the exception. It sorts its `uniqueidentifier` type by the last bytes first, so version 7 values still land all over the index. Use `NEWSEQUENTIALID()` there, or keep an integer as the clustered key.
+
 ## Why integers cause trouble in public
 
 - **They can be counted.** If your order is 1041 on Monday and 1108 on Friday, a competitor knows your week.

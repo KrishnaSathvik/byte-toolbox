@@ -84,7 +84,7 @@ base64.b64encode("Hello 🌍".encode("utf-8")).decode()
 |---|---|
 | `Ã©` where `é` should be | UTF-8 bytes were read as Latin-1. Use `TextDecoder` on the bytes. |
 | Decoded text that still looks like Base64 | It was encoded twice. Decode again. |
-| `InvalidCharacterError` from `atob` | The text has `-` or `_`, so it is Base64URL. |
+| `InvalidCharacterError` from `atob` | Usually a `-` or `_` in the text, which means it is Base64URL. |
 | A short result, or an error near the end | Characters were lost when it was copied. |
 
 ## Encoding a stream

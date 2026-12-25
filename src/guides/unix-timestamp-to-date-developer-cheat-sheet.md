@@ -42,6 +42,8 @@ MySQL shows the result in the session's time zone. The others are in UTC, or car
 | Now, in a shell | `date +%s` |
 | Now, in JavaScript | `Math.floor(Date.now() / 1000)` |
 
+MySQL reads the text in the session's time zone. Run `SET time_zone = '+00:00'` first if yours is not UTC.
+
 ## Seconds or milliseconds?
 
 Count the digits. This holds for dates from 2001 to 2286.
@@ -50,7 +52,7 @@ Count the digits. This holds for dates from 2001 to 2286.
 |---|---|---|---|
 | 10 | seconds | `1700000000` | Unix tools, most APIs, JWT `exp` |
 | 13 | milliseconds | `1700000000000` | JavaScript, Java, Elasticsearch |
-| 16 | microseconds | `1700000000000000` | PostgreSQL internals, tracing tools |
+| 16 | microseconds | `1700000000000000` | BigQuery, Jaeger |
 | 19 | nanoseconds | `1700000000000000000` | Go `UnixNano()`, InfluxDB |
 
 Nineteen digits don't fit in a JavaScript number. Read them as a string or a `BigInt`.

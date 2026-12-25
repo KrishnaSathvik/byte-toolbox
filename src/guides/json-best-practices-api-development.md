@@ -15,11 +15,12 @@ A JSON API stays easy to use when every field has one meaning, one type and one 
 Parsing tells you the syntax is valid. It says nothing about whether the fields are there or have the right type. Check the shape once, where the request comes in, and let the rest of the code trust it.
 
 ```javascript
+// Zod 4
 import { z } from 'zod';
 
 const NewUser = z.object({
   name: z.string().min(1).max(100),
-  email: z.string().email(),
+  email: z.email(),
   age: z.number().int().min(0).optional(),
 });
 
