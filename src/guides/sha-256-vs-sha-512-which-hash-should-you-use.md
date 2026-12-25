@@ -37,7 +37,7 @@ You can see both at once in the [Hash Generator](/hash).
 
 On paper, yes. In practice both are far out of reach. A collision in SHA-256 would take around 2^128 attempts, which no one can do. If your system gets broken, it will be through a leaked key or a bug, and a longer hash won't help.
 
-One real difference: plain SHA-256 and SHA-512 both allow length extension. Someone who knows `hash(secret + message)` can work out the hash of a longer message without knowing the secret. Don't build a signature that way. Use HMAC, which is made for this.
+One thing to watch in both: plain SHA-256 and SHA-512 allow length extension. Someone who knows `hash(secret + message)` can work out the hash of a longer message without knowing the secret. Don't build a signature that way. Use HMAC, which is made for this.
 
 ```javascript
 import { createHmac } from 'node:crypto';
@@ -97,7 +97,7 @@ They still work for spotting a damaged download when nobody is trying to trick y
 
 SHA-256 and SHA-512 are built to be fast. That is exactly wrong for passwords, because one graphics card can try billions of guesses per second against a leaked list. MD5 and SHA-1 are worse still.
 
-Use a password hash, which is slow on purpose, uses a lot of memory, and adds a random salt so equal passwords don't look equal.
+Use a password hash. It is slow on purpose, and it adds a random salt so equal passwords don't look equal. Argon2id and scrypt also need a lot of memory, which makes guessing on graphics cards expensive.
 
 | Choice | Starting settings |
 |---|---|
